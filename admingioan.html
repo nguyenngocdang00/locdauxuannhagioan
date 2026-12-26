@@ -132,9 +132,40 @@
         .transfer-content label { margin-top:12px; }
         .transfer-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
         .empty-row { color:#777; text-align:center !important; padding:22px !important; }
-        .admin-tabs { display:flex; gap:6px; margin:18px 0 22px; padding:5px; overflow-x:auto; border-radius:10px; background:#f1f2f4; }
-        .admin-tabs button { flex:1 0 auto; padding:10px 14px; background:transparent; color:#555; }
-        .admin-tabs button[aria-selected="true"] { background:#fff; color:#8f2525; box-shadow:0 1px 5px #0002; }
+        .admin-layout {
+            display: grid;
+            grid-template-columns: clamp(185px, 18vw, 248px) minmax(0, 1fr);
+            gap: clamp(16px, 2vw, 32px);
+            align-items: start;
+        }
+        .admin-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            position: sticky;
+            top: 12px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding: 8px;
+            border: 1px solid #e6dedd;
+            border-radius: 12px;
+            background: #faf7f6;
+        }
+        .admin-tabs button {
+            text-align: left;
+            padding: 12px;
+            min-height: 44px;
+            background: transparent;
+            color: #493e3e;
+        }
+        .admin-tabs button:hover { background: #f3e8e5; }
+        .admin-tabs button[aria-selected="true"] { background: #852d35; color: white; }
+        .admin-tabs button:focus-visible { outline: 2px solid #852d35; outline-offset: 1px; }
+        .admin-layout > .admin-tab { grid-column: 2; grid-row: 1; min-width: 0; }
+        @media (max-width: 800px) {
+            .admin-layout { display: block; }
+            .admin-tabs { position: static; max-height: none; margin-bottom: 18px; }
+        }
         .admin-tab { display:none; }
         .admin-tab.active { display:block; }
         .admin-tabs [hidden], .admin-tab[hidden] { display:none !important; }
@@ -159,6 +190,66 @@
         @media(min-width:1500px) { .results-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
         @media(max-width:760px) { .panel { width:auto; margin:12px; padding:20px; } .sales-form { grid-template-columns:1fr; } .sales-form .wide { grid-column:auto; } }
         @media(max-width:650px) { .results-grid { grid-template-columns:1fr; } .results-actions { align-items:stretch; flex-direction:column; } .results-actions button { width:100%; } }
+    
+        #adminContent {
+            --wine: #782537;
+            --edge: #e8dfd6;
+            --paper: #fffdfa;
+            padding: 0;
+            overflow: clip;
+            background: #f7f4ef;
+            border: 1px solid var(--edge);
+            box-shadow: 0 8px 32px #4c302416;
+        }
+        #adminContent .topline {
+            padding: 18px clamp(16px, 3vw, 42px);
+            background: var(--paper);
+            border-bottom: 1px solid var(--edge);
+        }
+        .topline h1 {
+            margin: 0 auto 0 0;
+            color: var(--wine);
+            font: 700 clamp(22px, 2.4vw, 32px)/1.2 Georgia, serif;
+        }
+        #signedInAs { font-size: .9rem; color: #5f514d; overflow-wrap: anywhere; }
+        #logoutButton { background: transparent; color: var(--wine); border: 1px solid var(--edge); }
+        .admin-layout { padding: clamp(12px, 2vw, 32px); }
+        .admin-tabs {
+            padding: 12px; gap: 5px;
+            background: #41252c; border-color: #41252c;
+        }
+        .admin-tabs button { color: #f7e9e3; border-radius: 8px; font-size: .95rem; }
+        .admin-tabs button:hover { background: #56313b; }
+        .admin-tabs button[aria-selected="true"] { background: #fff0df; color: #642534; }
+        .admin-tabs button:focus-visible { outline-color: #ffd59c; }
+        .admin-layout > .admin-tab {
+            box-sizing: border-box; margin: 0; padding: clamp(16px, 2.1vw, 32px);
+            border: 1px solid var(--edge); border-radius: 14px; background: var(--paper);
+        }
+        .admin-tab .section-title, .sales-panel h2 { color: #35272a; font-size: clamp(1.2rem, 1.8vw, 1.65rem); }
+        .admin-tab .section-description { line-height: 1.6; max-width: 80ch; }
+        .result-card, .result-card.is-locked, .sales-form, .permission-card {
+            border-color: var(--edge); background: #fbf8f4;
+        }
+        .result-card:not(.is-locked) { border-color: #ba8b93; background: white; }
+        .result-card:focus-within { box-shadow: 0 0 0 3px #78253718; }
+        .result-card-head { flex-wrap: wrap; }
+        .result-card-foot { color: #665d58; }
+        #adminContent :is(input, textarea, select, button):focus-visible {
+            outline: 2px solid #ac5264; outline-offset: 2px;
+        }
+        #adminContent button[type=submit] { background: var(--wine); }
+        .sales-table-wrap { border: 1px solid var(--edge); border-radius: 10px; }
+        .sales-table thead th { background: #f3ece5; color: #55443d; }
+        .sales-table tbody tr:nth-child(even) { background: #fbf8f4; }
+        .sales-table tbody tr:hover { background: #f7efe5; }
+        .sales-table td { font-variant-numeric: tabular-nums; }
+        @media (max-width: 800px) {
+            #adminContent { width: auto; margin: 8px; }
+            .admin-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); }
+            .admin-tabs button { min-width: 0; }
+            .topline h1 { flex-basis: 100%; }
+        }
     </style>
 </head>
 <body>
@@ -183,9 +274,9 @@
         </section>
 
         <section class="panel" id="adminContent">
-            <div class="topline"><strong id="signedInAs"></strong><button id="logoutButton" class="secondary" type="button">ĐĂNG XUẤT</button></div>
-            <h1>⚙️ Quản trị kết quả</h1>
-            <nav class="admin-tabs" role="tablist" aria-label="Khu vực quản trị">
+            <div class="topline"><h1>Quản trị Nhà Gioan</h1><strong id="signedInAs"></strong><button id="logoutButton" class="secondary" type="button">ĐĂNG XUẤT</button></div>
+            <div class="admin-layout">
+            <nav class="admin-tabs" role="tablist" aria-orientation="vertical" aria-label="Khu vực quản trị">
                 <button type="button" role="tab" aria-selected="true" aria-controls="tabResults" data-tab="tabResults">🏆 Kết quả</button>
                 <button type="button" role="tab" aria-selected="false" aria-controls="tabConfig" data-tab="tabConfig">⚙️ Cơ cấu giải</button>
                 <button type="button" role="tab" aria-selected="false" aria-controls="tabSales" data-tab="tabSales">🎟️ Vé đã bán</button>
@@ -196,7 +287,7 @@
 
             <section class="admin-tab active" id="tabResults" role="tabpanel">
               <h2 class="section-title">Kết quả các hạng giải</h2>
-              <p class="section-description">Nhập số cách nhau bởi dấu phẩy hoặc xuống dòng. Có thể cập nhật từng giải; ô để trống sẽ giữ nguyên kết quả.</p>
+              <p class="section-description">Nhập số cách nhau bởi dấu phẩy hoặc xuống dòng. Để xóa kết quả một giải, mở khóa, xóa hết số rồi lưu. Các giải đang khóa giữ nguyên kết quả đã lưu.</p>
               <form id="resultsForm">
                   <div class="results-grid" id="inputControls"></div>
                   <div class="results-actions"><span class="hint">Mở khóa từng hạng giải trước khi sửa.</span><button id="saveButton" type="submit">LƯU KẾT QUẢ</button></div>
@@ -333,6 +424,7 @@
                 <p class="muted">Số liệu dựa trên vé hiện còn trong các lô và trường “Người tạo”. Vé chuyển nhượng được tính theo tài khoản đã ghi nhận lô vé hiện tại.</p>
                 <div class="sales-table-wrap"><table class="sales-table"><thead><tr><th>Tài khoản ghi nhận</th><th>Số lô vé</th><th>Số vé</th></tr></thead><tbody id="sellerStatsBody"><tr><td class="empty-row" colspan="3">Đang tải…</td></tr></tbody></table></div>
             </section>
+            </div>
         </section>
     </main>
 
@@ -1526,7 +1618,7 @@
             const input = document.getElementById(`in_${prize.key}`);
             const numbers = parseNumbers(input);
             const original = input.dataset.originalValue || '';
-            if (numbers.length === 0 && original) {
+            if (input.disabled) {
                 results[prize.key] = original.split(',').filter(Boolean);
                 pending.push({ prize, numbers: results[prize.key], unchanged: true });
                 continue;

@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <title>Tra Cứu Số May Mắn - Nhà Gioan</title>
     <meta name="description" content="Chương trình quay số may mắn chúc mừng năm mới 2026 dành riêng cho gia đình nhà Gioan.">
@@ -19,143 +19,29 @@
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-    <style>
-        :root { 
-            --tet-red: #d32f2f; --tet-gold: #ffc107; --dark-red: #b71c1c;
-            --bg-color: #fdf2f2; --container-bg: #ffffff; --text-color: #333;
-            --glass: rgba(255, 255, 255, 0.9);
-            --prize-gray: #5b5b5b;
-        }
-
-        [data-theme="dark"] {
-            --bg-color: #1a0000; --container-bg: #2d0000; --text-color: #fff9c4;
-            --glass: rgba(45, 0, 0, 0.9);
-            --prize-gray: #e0e0e0;
-        }
-
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: var(--bg-color); 
-            margin: 0; padding: 0; color: var(--text-color); transition: 0.3s;
-            user-select: none; 
-            -webkit-user-select: none;
-        }
-
-        .main-wrapper {
-            display: grid;
-            grid-template-columns: 320px 1fr 320px;
-            gap: 20px;
-            padding: 20px;
-            max-width: 1600px;
-            margin: auto;
-        }
-
-        .sidebar {
-            background: var(--container-bg);
-            border: 2px solid var(--tet-gold);
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            position: sticky; top: 20px; height: fit-content;
-        }
-
-        .sidebar h2 { color: var(--tet-red); font-size: 1.1rem; text-align: center; border-bottom: 2px solid var(--tet-gold); padding-bottom: 10px; margin-top: 0; }
-        .sidebar ul { list-style: none; padding: 0; font-size: 0.9rem; }
-        .sidebar li { margin-bottom: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(211, 47, 47, 0.2); }
-        .sidebar li b { color: var(--tet-red); }
-
-        .container { 
-            background: var(--container-bg); padding: 25px; border-radius: 20px; 
-            border: 3px solid var(--tet-gold); box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-
-        .theme-switch { position: fixed; top: 15px; right: 15px; cursor: pointer; background: var(--tet-gold); padding: 8px 15px; border-radius: 20px; font-weight: bold; z-index: 2000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
-
-        .check-box { background: rgba(255, 193, 7, 0.1); padding: 20px; border-radius: 15px; display: flex; gap: 10px; border: 1px dashed var(--tet-gold); margin-bottom: 20px; }
-        #userTicket[aria-invalid="true"] { border-color:#c62828; box-shadow:0 0 0 3px rgba(198,40,40,.12); }
-        .ticket-hint { margin:-10px 0 14px; color:#686868; font-size:.9rem; }
-        
-        input { 
-            flex: 1; padding: 12px; border: 2px solid var(--tet-gold); border-radius: 8px; background: transparent; color: inherit; font-size: 1rem; 
-            user-select: text; -webkit-user-select: text;
-        }
-        
-        button { padding: 12px 25px; background: var(--tet-red); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; }
-        [data-theme="dark"] table { background: #3d0000; }
-        th, td { border: 1px solid var(--tet-gold); padding: 12px; text-align: center; }
-        th { background: var(--tet-red); color: white; text-transform: uppercase; }
-
-        .prize-numbers-bold { font-weight: 800; font-size: 1.15rem; letter-spacing: 1px; color: var(--prize-gray); }
-        .db-highlight { color: var(--tet-red); font-size: 1.8rem; font-weight: 900; text-shadow: 1px 1px 0px var(--tet-gold); }
-        .visitor-counter { position: fixed; bottom: 20px; left: 20px; background: var(--glass); padding: 8px 16px; border-radius: 12px; border: 2px solid var(--tet-gold); color: var(--tet-red); font-weight: bold; z-index: 1000; backdrop-filter: blur(5px); }
-
-        @media (max-width: 1024px) {
-            .main-wrapper { grid-template-columns: 1fr; padding: 15px; }
-            .sidebar { display: none; }
-            .container { margin-top: 40px; }
-        }
-        
-        @media (max-width: 600px) {
-            .check-box { flex-direction: column; }
-            .visitor-counter { bottom: auto; top: 15px; left: 15px; font-size: 0.75rem; }
-            h1 { font-size: 1.3rem; }
-        }
-    </style>
-</head>
-<body data-theme="light">
-
-<div class="theme-switch" onclick="toggleTheme()">🌙 CHẾ ĐỘ TỐI</div>
-<audio id="winSound" src="https://www.myinstants.com/media/sounds/tada.mp3" preload="auto"></audio>
-
-<div class="visitor-counter">
-    <span class="counter-label">lượt truy cập:</span> <span id="visit-count">0000</span>
-</div>
-
-<div class="main-wrapper">
-    <div class="sidebar">
-        <h2>🎁 CƠ CẤU GIẢI THƯỞNG</h2>
-        <ul id="prizeList"></ul>
-    </div>
-
-    <div class="container">
-        <h1 style="text-align: center; margin-top: 0;">🏆 KẾT QUẢ QUAY SỐ HÔM NAY</h1>
-        <h3 style="text-align: center; color: var(--tet-red); margin-bottom: 25px;">🧧 Quay Số May Mắn Chúc Mừng Năm Mới nhà Gioan 🧧</h3>
-        
-        <form class="check-box" id="ticketForm" novalidate>
-            <input type="text" id="userTicket" inputmode="numeric" autocomplete="off" maxlength="16" aria-describedby="ticketHint checkMessage" placeholder="Nhập số vé (VD: 0027)...">
-            <button id="btnCheck" type="submit">DÒ SỐ</button>
+    <link rel="stylesheet" href="khach.css">
+</head><body data-theme="light">
+<header><div class="wrap bar"><b><i>✧</i> Nhà Gioan <small>QUAY SỐ MAY MẮN</small></b><button onclick="toggleTheme()" class="theme"><span>☾ Chế độ tối</span><em>☼ Chế độ sáng</em></button></div></header>
+<main class="wrap"><section class="hero"><small>✧ TẾT NHÀ GIOAN</small><h1>Kết quả quay số hôm nay</h1>Quay Số May Mắn Chúc Mừng Năm Mới nhà Gioan</section>
+<div class="layout"><div class="center"><section><h2><i aria-hidden="true">🎟︎</i> Dò số vé</h2><form class="check-box" id="ticketForm" novalidate>
+            <input type="text" aria-label="Số vé" id="userTicket" inputmode="numeric" autocomplete="off" maxlength="16" aria-describedby="ticketHint checkMessage" placeholder="Nhập số vé (VD: 0027)...">
+            <button disabled id="btnCheck" type="submit">DÒ SỐ</button>
         </form>
         <p class="ticket-hint" id="ticketHint">Nhập đủ 4 chữ số trong phạm vi vé.</p>
 
-        <div id="checkMessage" role="status" aria-live="polite" style="text-align:center; font-weight:bold; margin-bottom:10px; min-height: 25px;"></div>
-        <div id="luckyWish" style="text-align:center; font-style:italic; color:var(--tet-gold); margin-bottom:20px;"></div>
-
-        <div style="overflow-x: auto;">
-            <table>
+        <div id="checkMessage" role="status" aria-live="polite"></div><div id="luckyWish"></div></section>
+<section class="results"><h2><i aria-hidden="true">🏆︎</i> Kết quả các giải</h2><table>
                 <thead>
                     <tr><th>Giải</th><th>Số Trúng Thưởng</th></tr>
                 </thead>
                 <tbody id="viewTable">
                     <tr><td colspan="2">Đang tải kết quả...</td></tr>
                 </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div class="sidebar">
-        <h2>📌 LƯU Ý NHẬN THƯỞNG</h2>
-        <div style="font-size: 0.85rem; line-height: 1.5;">
-            <p>🕒 <b>Thời hạn:</b> 10 ngày kể từ ngày mở thưởng.</p>
-            <p>📋 <b>Điều kiện:</b> Số vé trùng khớp hoàn toàn với kết quả BTC.</p>
-            <p>🎫 <b>Thủ tục:</b> Mang theo thân vé gốc để đối chiếu khi nhận quà.</p>
-            <hr style="border: 0.5px dashed var(--tet-gold); margin: 15px 0;">
-            <img src="https://nguyenngocdang00.github.io/locdauxuannhagioan/tao-vong-quay-may-man-2.png" style="width:100%; border-radius:8px;" alt="Banner Tết">
-        </div>
-    </div>
-</div>
-
+            </table></section></div>
+<section class="prizes"><h2><i aria-hidden="true">🎁︎</i> Cơ cấu giải thưởng</h2><ul id="prizeList"></ul></section>
+<aside><section><h2><i>ⓘ</i> Lưu ý nhận thưởng</h2><dl><dt>◷　Thời hạn</dt><dd>10 ngày kể từ ngày mở thưởng.</dd><dt>◇　Điều kiện</dt><dd>Số vé trùng khớp hoàn toàn với kết quả BTC.</dd><dt>▤　Thủ tục</dt><dd>Mang theo thân vé gốc để đối chiếu khi nhận quà.</dd></dl></section><article><small>✧ TẾT NHÀ GIOAN</small><h3>Chúc mừng<br>Năm Mới</h3>Đón Tết, đón lộc may.</article></aside></div></main>
+<footer><div class="wrap bar"><b>© Nhà Gioan<small>Quay Số May Mắn Chúc Mừng Năm Mới</small></b><span>◎　Lượt truy cập: <strong id="visit-count">0000</strong></span></div></footer>
+<audio id="winSound" src="https://www.myinstants.com/media/sounds/tada.mp3" preload="auto"></audio>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
@@ -174,6 +60,7 @@
     }
 
     function launchFireworks() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof confetti !== 'function') return;
         var duration = 4 * 1000;
         var end = Date.now() + duration;
         (function frame() {
@@ -208,7 +95,7 @@
             config = defaultConfig.map((prize) => ({ ...prize, name: prizeNames[prize.key] || prize.name, count: Number.isSafeInteger(prizeCounts[prize.key]) ? prizeCounts[prize.key] : prize.count }));
         }
         renderPrizeList();
-        if (Object.keys(currentResults).length) renderResults(currentResults);
+        if (resultsReady) renderResults(currentResults);
     }
     function renderPrizeList() {
         const list = document.getElementById('prizeList');
@@ -217,7 +104,12 @@
             const item = document.createElement('li');
             const strong = document.createElement('b');
             strong.textContent = `${prize.count === 100 && prize.key === 'gkk' ? 'Gần ' : ''}${prize.count} ${prize.name}: `;
-            item.append('✨ ', strong, prize.gift || 'Phần thưởng');
+            const count = document.createElement('i');
+            count.textContent = strong.textContent.split(prize.name)[0].trim();
+            strong.textContent = prize.name;
+            const gift = document.createElement('span');
+            gift.textContent = prize.gift || 'Phần thưởng';
+            item.append(count, strong, gift);
             list.append(item);
         });
     }
@@ -228,24 +120,49 @@
         tbody.replaceChildren();
         config.forEach(p => {
             const res = data[p.key];
-            const nums = Array.isArray(res) ? res.filter(n => n).join(' - ') : (res || '---');
+            const nums = Array.isArray(res) ? res.filter(Boolean) : [res || '---'];
             const row = document.createElement('tr');
             const nameCell = document.createElement('td');
             const numbersCell = document.createElement('td');
             nameCell.textContent = p.name;
-            nameCell.style.cssText = 'font-weight:bold; color:var(--tet-red); background: rgba(211,47,47,0.05)';
+            row.classList.toggle('special', p.key === 'db');
             numbersCell.className = p.key === 'db' ? 'db-highlight' : 'prize-numbers-bold';
-            numbersCell.textContent = String(nums);
+            const grid = document.createElement('div');
+            grid.className = 'number-grid';
+            for (const number of nums) {
+                const value = document.createElement('span');
+                value.textContent = number;
+                grid.append(value);
+            }
+            numbersCell.append(grid);
             row.append(nameCell, numbersCell);
             tbody.append(row);
         });
     }
-    onValue(ref(db, 'lottery_results'), (snapshot) => {
-        const data = snapshot.val();
-        if (!data) return;
-        currentResults = data;
-        renderResults(data);
-    });
+    let resultsReady = false;
+    function updateResults(data, fallbackMessage) {
+        currentResults = data || {};
+        resultsReady = Object.values(currentResults).some(value =>
+            (Array.isArray(value) ? value : [value]).some(number => number != null && String(number).trim() !== '')
+        );
+        document.getElementById('btnCheck').disabled = !resultsReady;
+        document.getElementById('checkMessage').textContent = '';
+        document.getElementById('luckyWish').textContent = '';
+        if (resultsReady) {
+            renderResults(currentResults);
+        } else {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 2;
+            cell.textContent = fallbackMessage;
+            row.append(cell);
+            document.getElementById('viewTable').replaceChildren(row);
+        }
+    }
+    onValue(ref(db, 'lottery_results'),
+        snapshot => updateResults(snapshot.val(), 'Chưa công bố kết quả.'),
+        () => updateResults(null, 'Không tải được kết quả. Vui lòng tải lại trang.')
+    );
 
     onValue(ref(db, 'prize_counts'), (snapshot) => {
         prizeCounts = snapshot.val() || {};
@@ -283,6 +200,7 @@
     }
 
     window.checkWinner = function() {
+        if (!resultsReady) return;
         const ticketInput = document.getElementById('userTicket');
         const ticket = ticketInput.value.replace(/\s+/g, '');
         const msg = document.getElementById('checkMessage');
@@ -291,7 +209,7 @@
         if (!/^\d{4}$/.test(ticket)) {
             ticketInput.setAttribute('aria-invalid', 'true');
             msg.textContent = ticket ? 'Số vé chưa đúng định dạng. Vui lòng nhập đủ 4 chữ số (ví dụ: 0027).' : 'Vui lòng nhập số vé gồm đúng 4 chữ số.';
-            msg.style.color = 'var(--tet-red)';
+            msg.dataset.state = 'invalid';
             wishBox.textContent = '';
             ticketInput.focus();
             return;
@@ -299,7 +217,7 @@
         if (Number(ticket) < Number(ticketRange.start) || Number(ticket) > Number(ticketRange.end)) {
             ticketInput.setAttribute('aria-invalid', 'true');
             msg.textContent = `Số vé nằm ngoài phạm vi hiện hành (${ticketRange.start} đến ${ticketRange.end}).`;
-            msg.style.color = 'var(--tet-red)';
+            msg.dataset.state = 'invalid';
             wishBox.textContent = '';
             ticketInput.focus();
             return;
@@ -319,12 +237,12 @@
 
         if (won) {
             msg.textContent = `🎉 Tuyệt vời! Bạn trúng ${won}! 🧧`;
-            msg.style.color = '#2e7d32';
+            msg.dataset.state = 'win';
             document.getElementById('winSound').play().catch(()=>{});
             launchFireworks();
         } else {
-            msg.textContent = '😢 Chúc bạn may mắn lần sau!';
-            msg.style.color = 'var(--tet-red)';
+            msg.textContent = `Vé ${ticket} không trúng thưởng.`;
+            msg.dataset.state = 'miss';
         }
     };
 
@@ -336,9 +254,10 @@
         const input = event.currentTarget;
         const cleaned = input.value.replace(/\s+/g, '');
         if (cleaned !== input.value) input.value = cleaned;
-        if (/^\d{4}$/.test(cleaned)) {
+        {
             input.removeAttribute('aria-invalid');
             document.getElementById('checkMessage').textContent = '';
+            document.getElementById('luckyWish').textContent = '';
         }
     });
 
