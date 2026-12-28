@@ -17,7 +17,7 @@ ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:auto
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(4.25ch, 1fr));
     gap: 2px 12px;
-    max-width: 55ch;
+    width: 100%;
     word-spacing: normal;
 }
 .number-grid span { min-width: 4ch; }
@@ -43,3 +43,56 @@ input[aria-invalid=true] { border-color: var(--accent); }
 @media(max-width:650px) {
     .hero::after { width:auto; aspect-ratio:auto; background:none; mask-image:none; transform:none; color:#ffd984; }
 }
+
+header .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.25;
+}
+header .brand i { float: none; margin: 0; flex: none; }
+header .brand small { white-space: nowrap; margin-top: 2px; }
+.hero h1 {
+    font-family: "Times New Roman", "Noto Serif", "Liberation Serif", serif;
+    line-height: 1.18;
+    letter-spacing: normal;
+}
+@media (min-width: 651px) {
+    .prize-numbers-bold { font-size: 15px; }
+}
+@media (max-width: 650px) {
+    .number-grid { max-width: 100%; }
+    .hero h1 { text-wrap: balance; }
+}
+
+.public-winners summary { cursor: pointer; font-size: 18px; font-weight: 700; }
+.public-winners table[hidden] { display: none; }
+.public-winners td { width: auto; font: inherit; word-spacing: normal; }
+@media(max-width:650px) {
+    .public-winners table { display: table; }
+    .public-winners thead { display: table-header-group; }
+    .public-winners tbody { display: table-row-group; }
+    .public-winners tr { display: table-row; }
+    .public-winners :is(th,td) { display: table-cell; padding: 6px; font-size: 13px; overflow-wrap: anywhere; }
+}
+
+.winner-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:12px; margin-top:16px; }
+.winner-filters label { display:grid; gap:5px; font-weight:600; }
+.winner-filters select { width:100%; padding:12px; font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:9px; }
+
+#openWinners {
+    display: block; position: relative; z-index: 1; margin-top: 16px;
+    background: #fff1d7; color: #702036; border-color: transparent;
+}
+#winnerDialog {
+    width: min(720px, calc(100% - 24px)); max-height: 86vh; max-height: 86dvh;
+    padding: 0; border: 1px solid var(--line); border-radius: 18px;
+    background: var(--panel); color: var(--ink); box-shadow: 0 18px 70px #210b1440;
+}
+#winnerDialog[open] { display: flex; flex-direction: column; }
+#winnerDialog::backdrop { background: rgb(31 16 22 / 58%); }
+.winner-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-bottom: 1px solid var(--line); }
+.winner-head h2 { margin: 0; }
+.winner-head button { background: var(--soft); color: inherit; }
+.winner-scroll { padding: 0 16px 16px; overflow: auto; overscroll-behavior: contain; }
+body:has(#winnerDialog[open]) { overflow: hidden; }
