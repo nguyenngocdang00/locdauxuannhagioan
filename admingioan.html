@@ -365,6 +365,8 @@
             <section class="admin-tab sales-panel" id="tabWinners" role="tabpanel">
                 <h2 style="margin-top:0">🏆 Danh sách người trúng & nhận quà</h2>
                 <p class="muted">Tự đối chiếu vé đã bán với kết quả. Đánh dấu sau khi đã trao quà.</p>
+                <button type="button" id="publishWinners">Công bố danh sách cho khách</button>
+                <p class="muted">Chỉ công bố họ tên đầy đủ, số vé và hạng giải. Công bố lại sau khi đổi chủ vé.</p>
                 <div class="table-toolbar"><button type="button" class="export-button" id="exportWinnersButton">⬇ Xuất danh sách trúng (.xlsx)</button></div>
                 <div class="sales-pagination" id="winnersPagination">
                     <span id="winnersPaginationInfo">Đang tải danh sách…</span>
@@ -487,6 +489,16 @@
         { key: 'g4', name: 'Giải Tư', target: 30 }, { key: 'g5', name: 'Giải Năm', target: 40 },
         { key: 'g6', name: 'Giải Sáu', target: 50 }, { key: 'gkk', name: 'Giải Khuyến Khích', target: 100 }
     ];
+    const defaultGifts = {
+    "db": "Máy lọc không khí",
+    "g1": "Quạt điều hòa",
+    "g2": "Xe đạp thể thao",
+    "g3": "Bộ bếp từ",
+    "g4": "Dụng cụ lau nhà",
+    "g5": "Bộ ấm chén sứ",
+    "g6": "Bộ đèn học",
+    "gkk": "Combo gia vị"
+};
     let config = defaultConfig.map((prize) => ({ ...prize }));
     let ticketRange = { start: '0000', end: '9999' };
     const defaultCounts = Object.fromEntries(defaultConfig.map((prize) => [prize.key, prize.target]));
@@ -530,7 +542,19 @@
             countInput.addEventListener('input', updateTotalPrizeCount);
             countInput.addEventListener('input', () => setSaveStatus(configSaveStatus, 'dirty', 'Có thay đổi chưa lưu.'));
             countInput.setAttribute('aria-label', `Số lượng ${prize.name}`);
-            countSection.append(countLabel, nameInput, countInput);
+            const giftLabel = document.createElement('label');
+            giftLabel.textContent = 'Quà tặng';
+            const giftInput = document.createElement('input');
+            giftInput.className = 'name-input';
+            giftInput.maxLength = 120;
+            giftInput.placeholder = 'Nhập tên quà tặng';
+            giftInput.value = prize.gift ?? defaultGifts[prize.key] ?? '';
+            giftInput.addEventListener('input', () => {
+                prize.gift = giftInput.value;
+                setSaveStatus(configSaveStatus, 'dirty', 'Có thay đổi chưa lưu.');
+            });
+            giftLabel.append(giftInput);
+            countSection.append(countLabel, nameInput, countInput, giftLabel);
             if (prize.custom) {
                 const removeButton = document.createElement('button');
                 removeButton.type = 'button';
@@ -1180,6 +1204,30 @@
         });
         exportWorkbook('Ve da ban', `danh-sach-ve-${exportDateStamp()}.xlsx`, rows);
     });
+    document.getElementById('publishWinners').addEventListener('click', async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            const [sales, results] = await Promise.all([
+                get(ref(db, 'ticket_sales')), get(ref(db, 'lottery_results'))
+            ]);
+            const winningTickets = new Set(Object.values(results.val() || {}).flat().map(String));
+            const names = {};
+            for (const sale of Object.values(sales.val() || {})) {
+                for (const ticket of sale.tickets || []) {
+                    if (winningTickets.has(String(ticket))) {
+                        names['ve_' + ticket] = String(sale.buyerName || '').trim() || 'Ẩn danh';
+                    }
+                }
+            }
+            await set(ref(db, 'public_winners'), names);
+            showPopup('Đã cập nhật danh sách công khai.', 'success');
+        } catch (error) {
+            showPopup(showError(error));
+        } finally {
+            button.disabled = false;
+        }
+    });
     document.getElementById('exportWinnersButton').addEventListener('click', () => {
         const rows = [['Người trúng', 'Liên hệ', 'Số vé', 'Hạng giải', 'Trạng thái phát quà', 'Ngày phát quà']];
         Object.values(salesData).forEach((sale) => {
@@ -1195,13 +1243,15 @@
     });
 
     async function loadPrizeCounts() {
-        const [countsSnapshot, namesSnapshot, orderSnapshot, ticketRangeSnapshot] = await Promise.all([
+        const [countsSnapshot, namesSnapshot, giftsSnapshot, orderSnapshot, ticketRangeSnapshot] = await Promise.all([
             get(ref(db, 'prize_counts')),
             get(ref(db, 'prize_names')),
+            get(ref(db, 'prize_gifts')),
             get(ref(db, 'prize_order')),
             get(ref(db, 'ticket_range_config'))
         ]);
         const saved = countsSnapshot.val() || {};
+        const savedGifts = giftsSnapshot.val() || {};
         const savedNames = namesSnapshot.val() || {};
         const order = orderSnapshot.val();
         const savedRange = ticketRangeSnapshot.val() || {};
@@ -1220,6 +1270,7 @@
             }));
         }
         config.forEach((prize) => {
+            prize.gift = savedGifts[prize.key] ?? defaultGifts[prize.key] ?? '';
             const value = Number(saved[prize.key]);
             prize.target = Number.isSafeInteger(value) && value >= 0 && value <= 1000 ? value : (defaultCounts[prize.key] ?? prize.target ?? 1);
             if (typeof savedNames[prize.key] === 'string' && savedNames[prize.key].trim()) prize.name = savedNames[prize.key].trim();
@@ -1584,13 +1635,14 @@
         button.disabled = true;
         setSaveStatus(configSaveStatus, 'saving', 'Đang lưu cấu hình lên Firebase…');
         try {
-            await Promise.all([
-                set(ref(db, 'prize_counts'), counts),
-                set(ref(db, 'prize_names'), names),
-                set(ref(db, 'prize_order'), config.map((prize) => prize.key)),
-                set(ref(db, 'ticket_range_config'), nextTicketRange),
-                set(ref(db, 'admin_meta/last_config_update'), serverTimestamp())
-            ]);
+            await update(ref(db), {
+                prize_counts: counts,
+                prize_names: names,
+                prize_gifts: Object.fromEntries(config.map(prize => [prize.key, (prize.gift ?? defaultGifts[prize.key] ?? '').trim()])),
+                prize_order: config.map(prize => prize.key),
+                ticket_range_config: nextTicketRange,
+                'admin_meta/last_config_update': serverTimestamp()
+            });
             ticketRange = nextTicketRange;
             updateTicketRangeConfigPreview();
             renderTicketStats();

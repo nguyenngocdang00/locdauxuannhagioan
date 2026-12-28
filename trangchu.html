@@ -21,8 +21,8 @@
 
     <link rel="stylesheet" href="khach.css">
 </head><body data-theme="light">
-<header><div class="wrap bar"><b><i>✧</i> Nhà Gioan <small>QUAY SỐ MAY MẮN</small></b><button onclick="toggleTheme()" class="theme"><span>☾ Chế độ tối</span><em>☼ Chế độ sáng</em></button></div></header>
-<main class="wrap"><section class="hero"><small>✧ TẾT NHÀ GIOAN</small><h1>Kết quả quay số hôm nay</h1>Quay Số May Mắn Chúc Mừng Năm Mới nhà Gioan</section>
+<header><div class="wrap bar"><b class="brand"><i aria-hidden="true">✧</i><span>Nhà Gioan<small>QUAY SỐ MAY MẮN</small></span></b><button onclick="toggleTheme()" class="theme"><span>☾ Chế độ tối</span><em>☼ Chế độ sáng</em></button></div></header>
+<main class="wrap"><section class="hero"><small>✧ TẾT NHÀ GIOAN</small><h1>Kết quả quay số hôm nay</h1>Quay Số May Mắn Chúc Mừng Năm Mới nhà Gioan<button type="button" id="openWinners" aria-haspopup="dialog" aria-controls="winnerDialog">Xem danh sách người trúng</button></section>
 <div class="layout"><div class="center"><section><h2><i aria-hidden="true">🎟︎</i> Dò số vé</h2><form class="check-box" id="ticketForm" novalidate>
             <input type="text" aria-label="Số vé" id="userTicket" inputmode="numeric" autocomplete="off" maxlength="16" aria-describedby="ticketHint checkMessage" placeholder="Nhập số vé (VD: 0027)...">
             <button disabled id="btnCheck" type="submit">DÒ SỐ</button>
@@ -30,6 +30,7 @@
         <p class="ticket-hint" id="ticketHint">Nhập đủ 4 chữ số trong phạm vi vé.</p>
 
         <div id="checkMessage" role="status" aria-live="polite"></div><div id="luckyWish"></div></section>
+
 <section class="results"><h2><i aria-hidden="true">🏆︎</i> Kết quả các giải</h2><table>
                 <thead>
                     <tr><th>Giải</th><th>Số Trúng Thưởng</th></tr>
@@ -37,11 +38,27 @@
                 <tbody id="viewTable">
                     <tr><td colspan="2">Đang tải kết quả...</td></tr>
                 </tbody>
-            </table></section></div>
+            </table></section>
+</div>
 <section class="prizes"><h2><i aria-hidden="true">🎁︎</i> Cơ cấu giải thưởng</h2><ul id="prizeList"></ul></section>
 <aside><section><h2><i>ⓘ</i> Lưu ý nhận thưởng</h2><dl><dt>◷　Thời hạn</dt><dd>10 ngày kể từ ngày mở thưởng.</dd><dt>◇　Điều kiện</dt><dd>Số vé trùng khớp hoàn toàn với kết quả BTC.</dd><dt>▤　Thủ tục</dt><dd>Mang theo thân vé gốc để đối chiếu khi nhận quà.</dd></dl></section><article><small>✧ TẾT NHÀ GIOAN</small><h3>Chúc mừng<br>Năm Mới</h3>Đón Tết, đón lộc may.</article></aside></div></main>
 <footer><div class="wrap bar"><b>© Nhà Gioan<small>Quay Số May Mắn Chúc Mừng Năm Mới</small></b><span>◎　Lượt truy cập: <strong id="visit-count">0000</strong></span></div></footer>
 <audio id="winSound" src="https://www.myinstants.com/media/sounds/tada.mp3" preload="auto"></audio>
+<dialog class="public-winners" id="winnerDialog" aria-labelledby="winnerHeading">
+<div class="winner-head"><h2 id="winnerHeading">Danh sách người trúng thưởng</h2>
+<form method="dialog"><button aria-label="Đóng danh sách" type="submit">Đóng</button></form></div>
+<div class="winner-scroll">
+<div class="winner-filters">
+    <label>Tìm người trúng<input id="winnerQuery" type="search" placeholder="Nhập họ tên hoặc số vé"></label>
+    <label>Hạng giải<select id="winnerPrize"><option value="">Tất cả hạng giải</option></select></label>
+</div>
+<p id="winnerStatus" role="status">Đang tải danh sách…</p>
+<table hidden id="winnerList"><thead><tr><th>Người trúng</th><th>Số vé</th><th>Hạng giải</th></tr></thead><tbody></tbody></table>
+</div></dialog>
+<script>
+    const winnerDialog = document.getElementById('winnerDialog');
+    document.getElementById('openWinners').addEventListener('click', () => winnerDialog.showModal());
+</script>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
@@ -78,6 +95,7 @@
     ];
     let config = defaultConfig.map((prize) => ({ ...prize }));
     let prizeNames = {};
+    let prizeGifts = {};
     let prizeCounts = {};
     let prizeOrder = null;
     let ticketRange = { start: '0000', end: '9999' };
@@ -94,8 +112,13 @@
         } else {
             config = defaultConfig.map((prize) => ({ ...prize, name: prizeNames[prize.key] || prize.name, count: Number.isSafeInteger(prizeCounts[prize.key]) ? prizeCounts[prize.key] : prize.count }));
         }
+        const selected = winnerPrize.value;
+        winnerPrize.replaceChildren(new Option('Tất cả hạng giải', ''));
+        for (const prize of config) winnerPrize.add(new Option(prize.name, prize.key));
+        winnerPrize.value = config.some(prize => prize.key === selected) ? selected : '';
         renderPrizeList();
         if (resultsReady) renderResults(currentResults);
+        renderPublicWinners();
     }
     function renderPrizeList() {
         const list = document.getElementById('prizeList');
@@ -108,12 +131,45 @@
             count.textContent = strong.textContent.split(prize.name)[0].trim();
             strong.textContent = prize.name;
             const gift = document.createElement('span');
-            gift.textContent = prize.gift || 'Phần thưởng';
+            gift.textContent = (prizeGifts[prize.key] ?? prize.gift) || 'Phần thưởng';
             item.append(count, strong, gift);
             list.append(item);
         });
     }
 
+    const winnerQuery = document.getElementById('winnerQuery');
+    const winnerPrize = document.getElementById('winnerPrize');
+    function searchText(value) {
+        return value.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').trim().replace(/\s+/g, ' ');
+    }
+    winnerQuery.addEventListener('input', renderPublicWinners);
+    winnerPrize.addEventListener('change', renderPublicWinners);
+    let publishedNames = null;
+    let publishReadFailed = false;
+    function renderPublicWinners() {
+        const table = document.getElementById('winnerList');
+        const body = table.tBodies[0];
+        const query = searchText(winnerQuery.value);
+        let total = 0;
+        body.replaceChildren();
+        for (const prize of config) {
+            const value = currentResults[prize.key];
+            for (const ticket of Array.isArray(value) ? value : [value]) {
+                const name = publishedNames?.['ve_' + ticket];
+                if (!name) continue;
+                total++;
+                if (winnerPrize.value && winnerPrize.value !== prize.key) continue;
+                if (query && !searchText(name).includes(query) && !String(ticket).includes(query)) continue;
+                const row = body.insertRow();
+                for (const text of [name, ticket, prize.name]) row.insertCell().textContent = text;
+            }
+        }
+        table.hidden = !body.rows.length;
+        document.getElementById('winnerStatus').textContent = publishReadFailed
+            ? 'Chưa tải được danh sách công khai.'
+            : publishedNames === null ? 'Đang tải danh sách…'
+            : total ? (body.rows.length ? `Hiển thị ${body.rows.length} / ${total} vé trúng.` : 'Không tìm thấy vé trúng phù hợp.') : 'Chưa có người trúng được công bố.';
+    }
     let currentResults = {};
     function renderResults(data) {
         const tbody = document.getElementById('viewTable');
@@ -142,6 +198,7 @@
     let resultsReady = false;
     function updateResults(data, fallbackMessage) {
         currentResults = data || {};
+        renderPublicWinners();
         resultsReady = Object.values(currentResults).some(value =>
             (Array.isArray(value) ? value : [value]).some(number => number != null && String(number).trim() !== '')
         );
@@ -159,6 +216,15 @@
             document.getElementById('viewTable').replaceChildren(row);
         }
     }
+    onValue(ref(db, 'public_winners'), snapshot => {
+        publishedNames = snapshot.val() || {};
+        publishReadFailed = false;
+        renderPublicWinners();
+    }, () => {
+        publishedNames = {};
+        publishReadFailed = true;
+        renderPublicWinners();
+    });
     onValue(ref(db, 'lottery_results'),
         snapshot => updateResults(snapshot.val(), 'Chưa công bố kết quả.'),
         () => updateResults(null, 'Không tải được kết quả. Vui lòng tải lại trang.')
@@ -167,6 +233,10 @@
     onValue(ref(db, 'prize_counts'), (snapshot) => {
         prizeCounts = snapshot.val() || {};
         syncPrizeConfig();
+    });
+    onValue(ref(db, 'prize_gifts'), snapshot => {
+        prizeGifts = snapshot.val() || {};
+        renderPrizeList();
     });
     onValue(ref(db, 'prize_names'), (snapshot) => {
         prizeNames = snapshot.val() || {};
